@@ -1,0 +1,851 @@
+/* ==========================================================
+   Glonari Homes — home page sections
+   ========================================================== */
+
+/* ==========================================================
+   1. Hero (layered scene, driven by js/hero.js)
+   Depth, back to front: sky · word · valley · girl
+   ========================================================== */
+:root {
+  --gh-word: #FFFFFF;
+  --img-ratio: 1.7919;          /* 3358 / 1874, every layer has this size */
+  --scene-travel: 170svh;       /* scroll distance while the hero is pinned */
+  --word-from: 175;             /* word start offset, % of its own height */
+}
+
+.hero { position: relative; height: 100svh; }
+.js .hero { height: calc(100svh + var(--scene-travel)); }
+
+.hero__stage {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+  background: #2c8cef;
+}
+.hero__frame {
+  position: absolute;
+  left: 50%;
+  top: calc((100svh - max(100vw, 100svh * var(--img-ratio)) / var(--img-ratio)) * .2);
+  width: max(100vw, calc(100svh * var(--img-ratio)));
+  aspect-ratio: 3358 / 1874;
+  transform: translateX(-50%);
+}
+.hero__layer {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 0%;
+  will-change: transform;
+}
+.hero__layer img { width: 100%; height: 100%; max-width: none; object-fit: cover; }
+
+.hero__word {
+  position: absolute;
+  left: 50%;
+  bottom: 63.5%;
+  margin: 0;
+  transform: translateX(-50%);
+  font-family: var(--font-word);
+  font-weight: 500;
+  font-size: min(19vw, 33svh, 440px);
+  line-height: .72;
+  letter-spacing: .01em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--gh-word);
+  text-shadow: 0 2px 40px rgba(20, 40, 70, .18);
+}
+.hero__word-inner { display: block; will-change: transform; }
+
+.hero__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background: linear-gradient(0deg, rgba(5, 4, 2, .74) 0%, rgba(15, 12, 9, .42) 26%, rgba(15, 12, 9, 0) 50%);
+  opacity: 0;
+}
+.hero__copy {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  right: 0;
+  bottom: clamp(36px, 6svh, 64px);
+}
+/* eyebrow + title + buttons on the left, the two paragraphs on the right:
+   keeps the copy low, so it never reaches the word "GLONARI" behind the woman */
+.hero__copy-in {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  grid-template-areas: "eyebrow text" "title text" "actions text";
+  column-gap: clamp(32px, 6vw, 112px);
+  align-items: end;
+  width: min(100%, 1400px);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+.hero__eyebrow { grid-area: eyebrow; margin-bottom: 14px; }
+.hero__title {
+  grid-area: title;
+  max-width: 560px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(28px, 2.9vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -.01em;
+  text-wrap: balance;
+  color: var(--gp-text);
+  text-shadow: 0 1px 18px rgba(5, 4, 2, .35);
+}
+.hero__text {
+  grid-area: text;
+  align-self: end;
+  font-size: clamp(15px, 1.15vw, 17px);
+  line-height: 1.6;
+  color: rgba(246, 240, 231, .9);
+  text-shadow: 0 1px 14px rgba(5, 4, 2, .55);
+}
+.hero__text p { margin: 0 0 12px; text-wrap: pretty; }
+.hero__text p:first-child { color: #fff; }
+.hero__actions { grid-area: actions; display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+
+.hero__cue {
+  position: absolute;
+  z-index: 6;
+  right: var(--page-pad);
+  bottom: 28px;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 11px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: rgba(246, 240, 231, .92);
+  text-shadow: 0 1px 10px rgba(5, 4, 2, .4);
+  pointer-events: none;
+}
+.hero__cue::after {
+  content: "";
+  width: 1px;
+  height: 36px;
+  background: linear-gradient(rgba(246, 240, 231, .9), rgba(246, 240, 231, 0));
+  transform-origin: top;
+  animation: cue 2.4s var(--ease) infinite;
+}
+@keyframes cue {
+  0%   { transform: scaleY(0); opacity: 1; }
+  60%  { transform: scaleY(1); opacity: 1; }
+  100% { transform: scaleY(1); opacity: 0; }
+}
+.no-js .hero__shade, .is-static .hero__shade { opacity: 1; }
+.no-js .hero__cue, .is-static .hero__cue { display: none; }
+
+@media (max-aspect-ratio: 1/1) {
+  :root { --word-from: 430; --scene-travel: 150svh; }
+  .hero__frame {
+    top: auto;
+    bottom: 0;
+    width: auto;
+    height: 80svh;
+    transform: translateX(-50%);
+  }
+  .hero__word { bottom: 86%; font-size: min(19.5vw, 200px); text-shadow: 0 2px 24px rgba(20, 40, 70, .22); }
+}
+@media (max-width: 900px) {
+  .hero__copy-in { grid-template-columns: minmax(0, 1fr); grid-template-areas: "eyebrow" "title" "text" "actions"; }
+  .hero__title { margin-bottom: 14px; }
+  .hero__actions { margin-top: 18px; }
+}
+@media (max-width: 768px) {
+  .hero__copy { bottom: 28px; }
+  .hero__text { font-size: 16px; line-height: 1.5; }
+  .hero__text p { margin-bottom: 8px; }
+  .hero__actions .btn { min-height: 42px; padding: 0 20px; font-size: 14px; }
+  .hero__shade {
+    background: linear-gradient(0deg, rgba(5, 4, 2, .88) 0%, rgba(15, 12, 9, .66) 34%, rgba(15, 12, 9, 0) 62%);
+  }
+}
+/* Layered scene, start state (p = 0) from the first paint, so phones do not flash the final layout before js/hero.js
+   takes over. Set by the class from the inline script in <head>; reduced motion and no-JS never get it. */
+.hero-layers [data-copy] { opacity: 0; transform: translate3d(0, 24px, 0); }
+.hero-layers .hero__word-inner { transform: translate3d(0, calc(var(--word-from) * 1%), 0); }
+.hero-layers .hero.is-static [data-copy] { opacity: 1; transform: none; }
+.hero-layers .hero.is-static .hero__word-inner { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .js .hero { height: 100svh; }
+  .hero__cue { display: none; }
+  .hero__cue::after { animation: none; }
+  .hero__shade { opacity: 1; }
+  .hero__layer, .hero__word-inner, [data-copy] { transform: none !important; opacity: 1 !important; }
+}
+
+/* Hero video mode (desktop, motion allowed): the descent video is scrubbed by the scroll (js/hero.js),
+   then swaps to the still sky + valley, the word appears, the woman rises, the copy arrives.
+   Phones, portrait tablets and reduced motion keep the layered scene above. */
+:root { --video-travel: 300svh; }
+/* layered scene (default): sky < word < valley < girl; the wrapper is transparent to layout */
+.hero__still { display: contents; }
+.hero__layer[data-layer="sky"] { z-index: 1; }
+.hero__layer[data-layer="word"] { z-index: 2; }
+.hero__layer[data-layer="valley"] { z-index: 3; }
+.hero__layer[data-layer="girl"] { z-index: 4; }
+.hero__video { display: none; }
+@media (min-width: 769px) and (min-aspect-ratio: 1/1) and (prefers-reduced-motion: no-preference) {
+  .hero-video .hero__video {
+    display: block;
+    position: absolute;
+    inset: 0;
+    background: url("../assets/images/home-hero-descent-poster.jpg") center / cover no-repeat;
+  }
+  /* video mode: video / still sky + valley < word < girl (the word lies over the hills) */
+  .hero-video .hero__still { display: block; position: absolute; inset: 0; z-index: 1; }
+  .hero-video .hero__still .hero__layer { z-index: auto; }
+  .hero-video .hero__layer[data-layer="word"] { z-index: 2; }
+  .hero-video .hero__layer[data-layer="girl"] { z-index: 3; }
+  .hero-video .hero__stage { background: #7c9fb0; }   /* mean colour of the poster: no blue flash before it paints */
+  .hero__video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+  /* first frame = poster only: still (sky + valley), word, woman, copy and shade stay hidden until js/hero.js reveals them */
+  .hero-video .hero__still, .hero-video .hero__layer[data-layer="word"], .hero-video .hero__layer[data-layer="girl"],
+  .hero-video [data-copy], .hero-video .hero__shade { opacity: 0; visibility: hidden; }
+  .js.hero-video .hero { height: calc(100svh + var(--video-travel)); }
+}
+
+/* ==========================================================
+   2. The problem — image comparison, revealed by scroll
+   Default CSS: a simple stacked before/after, each full width
+   (phones, reduced motion, no JS). Under .has-scenes the two
+   frames become absolute layers and the "after" wipe slides in
+   right to left while its image counter-slides, so the photo
+   itself never visually moves — only the reveal edge sweeps
+   (see js/home.js, problemScene()).
+   ========================================================== */
+.problem { padding-top: var(--section-y); }
+/* Typographic spread: a huge headline, then "then" (muted, small) against "now" (ink, large) */
+.problem__intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px 0;
+  padding-bottom: clamp(56px, 6vw, 88px);
+}
+.problem__intro .eyebrow { margin-bottom: 0; }
+.problem__intro .h2 {
+  margin: 0 0 clamp(28px, 4vw, 56px);
+  font-family: var(--font-word);
+  font-weight: 500;
+  font-size: clamp(54px, 10.5vw, 156px);
+  line-height: .9;
+  letter-spacing: -.015em;
+  text-wrap: balance;
+}
+.problem__text {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+  gap: 28px clamp(40px, 7vw, 112px);
+  align-items: start;
+  padding-top: 28px;
+  border-top: 1px solid var(--gh-ink);
+}
+.problem__text p { margin: 0; }
+.problem__then { color: var(--gh-ink-2); }
+.problem__now {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(21px, 2vw, 28px);
+  line-height: 1.32;
+  color: var(--gh-ink);
+}
+.problem__fee { grid-column: 2; max-width: 620px; color: var(--gh-ink-2); }
+@media (max-width: 900px) {
+  .problem__text { grid-template-columns: minmax(0, 1fr); }
+  .problem__fee { grid-column: auto; }
+}
+
+.problem__stage { position: relative; background: var(--gh-ink); }
+
+.problem__frame { position: relative; }
+.problem__frame img,
+.problem__wipe-in img { display: block; width: 100%; height: min(58svh, 460px); object-fit: cover; }
+.problem__frame--before img { object-position: 40% 50%; filter: grayscale(.45); }
+.problem__wipe-in img { object-position: 50% 0%; } /* keep the full head in frame; the photo has little headroom */
+
+.problem__wipe { position: relative; overflow: hidden; }
+.problem__wipe-in { position: relative; }
+
+.problem__veil { position: absolute; inset: 0; pointer-events: none; }
+.problem__veil--before {
+  /* noticeably dark, but a gradient (not a flat fill) so the face and interior stay readable */
+  background: linear-gradient(180deg, rgba(5, 4, 2, .62) 0%, rgba(5, 4, 2, .3) 48%, rgba(5, 4, 2, .68) 100%);
+}
+.problem__veil--after {
+  /* local darkening for caption legibility only — the rest of the photo stays bright and natural */
+  background: linear-gradient(0deg, rgba(5, 4, 2, .48) 0%, rgba(5, 4, 2, 0) 42%);
+}
+
+.problem__cap {
+  padding: 22px var(--page-pad) 30px;
+  background: var(--gh-ink);
+  font-family: var(--font-display);
+  font-size: clamp(20px, 1.8vw, 26px);
+  line-height: 1.25;
+  color: var(--gp-text);
+}
+.problem__cap .eyebrow { display: block; margin-bottom: 10px; }
+
+.problem__statement {
+  margin: 0;
+  padding: clamp(72px, 9vw, 140px) var(--page-pad) clamp(8px, 2vw, 24px);
+  background: var(--gh-cream);
+  font-family: var(--font-word);
+  font-weight: 500;
+  font-size: clamp(40px, 6.4vw, 100px);
+  line-height: 1;
+  letter-spacing: -.01em;
+  text-align: center;
+  text-wrap: balance;
+}
+.problem__statement::before {
+  content: "";
+  display: block;
+  width: 64px;
+  height: 1px;
+  margin: 0 auto clamp(28px, 3.5vw, 48px);
+  background: var(--gh-gold-ink);
+}
+/* scroll-lit words (home.js): the sentence "reads itself" as it passes; static = fully lit */
+.problem__statement .w { transition: none; }
+
+/* ---------- Desktop: pinned, scroll-scrubbed wipe ---------- */
+.has-scenes .problem__frame,
+.has-scenes .problem__wipe { position: absolute; inset: var(--header-h) 0 0; } /* start below the solid header so it never covers the photo */
+.has-scenes .problem__frame img,
+.has-scenes .problem__wipe-in img { height: 100%; }
+.has-scenes .problem__wipe-in { position: absolute; inset: 0; }
+.has-scenes .problem__cap {
+  position: absolute;
+  z-index: 2;
+  left: clamp(20px, 3vw, 44px);
+  right: clamp(20px, 3vw, 44px);
+  bottom: clamp(24px, 4svh, 44px);
+  padding: 0;
+  background: none;
+}
+.has-scenes .problem__cap--after { z-index: 3; }
+
+@media (max-width: 860px) {
+  .problem__intro { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================
+   3. The cost — one big house in the centre; on wide screens the three figures
+   rise from behind its roof one at a time (pinned scene, home.js).
+   Static layout (phones, reduced motion, no JS): all three figures at once,
+   "About $656" the largest, the two budgets clearly smaller, the house under them.
+   ========================================================== */
+.econ { padding-top: var(--section-y); }
+.econ__stage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(64px, 8vw, 112px) var(--page-pad) 0;
+  color: #fff;
+  text-align: center;
+}
+.econ__sky { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.econ__stage::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 12%;
+  z-index: 3;
+  background: linear-gradient(0deg, rgba(20, 14, 8, .5), rgba(20, 14, 8, 0));
+  pointer-events: none;
+}
+
+.econ__title {
+  max-width: 900px;
+  margin: 0 auto;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(36px, 5vw, 76px);
+  line-height: 1.06;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(120, 60, 40, .25);
+}
+.econ__intro .eyebrow { color: #fff; opacity: .9; }
+
+/* static: two small budgets side by side, the difference big under them */
+.econ__steps {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, auto));
+  justify-content: center;
+  gap: 40px clamp(32px, 7vw, 112px);
+  margin: clamp(40px, 5vw, 64px) auto 0;
+  padding: 0;
+  list-style: none;
+}
+.econ__step { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.econ__step:nth-child(3) { grid-column: 1 / -1; }
+.econ__label {
+  max-width: 340px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 12px rgba(120, 60, 40, .35);
+}
+.econ__num {
+  font-family: var(--font-word);
+  font-weight: 600;
+  font-size: clamp(36px, 7vw, 76px);
+  line-height: .85;
+  letter-spacing: -.01em;
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 4px 40px rgba(140, 70, 40, .25);
+}
+.econ__step:nth-child(3) .econ__num { font-size: clamp(120px, 24vw, 300px); line-height: .8; }
+.econ__num small {   /* the word "About" in front of $656 */
+  display: block;
+  margin-bottom: 14px;
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 16px;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+.econ__house { position: relative; z-index: 2; display: block; width: min(100%, 1100px); height: auto; margin: 24px auto -2.2%; }
+/* "Savings require equivalent coverage." — a calm paper strip under the scene, not on the photo (16px, ink-2 on paper ≈ 7:1) */
+.econ__note {
+  margin: 0;
+  padding: 24px var(--page-pad);
+  background: var(--gh-paper);
+  border-bottom: 1px solid var(--gh-line);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gh-ink-2);
+}
+@media (max-width: 560px) {
+  .econ__steps { gap: 32px 24px; }
+  .econ__num { font-size: clamp(30px, 9.4vw, 40px); }
+  .econ__step:nth-child(3) .econ__num { font-size: clamp(110px, 36vw, 150px); }
+  .econ__label { font-size: 12px; letter-spacing: .08em; }
+}
+
+/* Pinned version: house 76vw wide in the centre; every figure rests just above the ridge (its lower part may stay behind the roof) */
+.has-scenes .econ__stage {
+  --hw: min(76.4vw, 122svh);
+  --hh: calc(var(--hw) * .563);
+  --ridge: calc(var(--hh) * .924 - 2.4svh);   /* height of the roof ridge above the bottom of the stage */
+  --f3: min(23.6vw, 37.8svh);
+  padding: 0;
+}
+.has-scenes .econ__intro { position: absolute; inset: 0; padding: calc(var(--header-h) + 6svh) var(--page-pad) 0; }
+.has-scenes .econ__steps { position: absolute; inset: 0; display: block; margin: 0; z-index: 1; }
+.has-scenes .econ__step { position: absolute; inset: auto 0 calc(var(--ridge) - .306em) 0; gap: 0; }
+.has-scenes .econ__step:nth-child(1) { font-size: min(17.4vw, 27.8svh); }
+.has-scenes .econ__step:nth-child(2) { font-size: min(19.4vw, 31svh); }
+.has-scenes .econ__step:nth-child(3) { font-size: var(--f3); }
+.has-scenes .econ__step .econ__num,
+.has-scenes .econ__step:nth-child(3) .econ__num { font-size: 1em; line-height: .8; }
+.has-scenes .econ__step .econ__label { margin-bottom: 14px; font-size: 13px; max-width: 520px; }
+.has-scenes .econ__num small { font-size: 18px; }
+.has-scenes .econ__step:nth-child(3) .econ__label {   /* to the right of the giant figure, clear of the roof */
+  position: absolute;
+  left: calc(50% + var(--f3) * .98);
+  top: calc(var(--f3) * .32);
+  width: min(250px, calc(50vw - var(--f3) - 24px));
+  margin: 0;
+  text-align: left;
+}
+.has-scenes .econ__house {
+  position: absolute;
+  left: 0; right: 0; bottom: -2.4svh;
+  width: var(--hw);
+  max-width: none;
+  margin: 0 auto;
+}
+
+/* ==========================================================
+   3a. Cost compared — a new full screen on paper, no pin.
+   One real table in the document's three columns (Monthly cost / Without / With);
+   the "With Glonari" column is a paper panel that also carries the difference.
+   Left: the sentence and a photo. No motion (reveal only).
+   ========================================================== */
+.ledger { padding-top: var(--section-y); }
+.ledger__grid {
+  display: grid;
+  grid-template-columns: 330px minmax(0, 1fr);
+  gap: 56px clamp(40px, 5vw, 72px);
+  align-items: start;
+  width: min(100%, 1400px);
+  margin-inline: auto;
+  padding-inline: var(--page-pad);
+}
+.ledger__title { margin: 0; font-size: clamp(26px, 2.1vw, 30px); font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1; }
+.ledger__title strong { font-weight: 500; color: var(--gh-gold-ink); }
+.ledger__portrait { display: block; width: 100%; max-width: 330px; aspect-ratio: 4 / 5; margin-top: 48px; object-fit: cover; border-radius: var(--radius); }
+
+.ledger__tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.ledger__tbl col.c1 { width: 38%; } .ledger__tbl col.c2 { width: 28%; } .ledger__tbl col.c3 { width: 34%; }
+.ledger__tbl th, .ledger__tbl td { height: 64px; padding: 0; border-top: 1px solid rgba(31, 26, 20, .28); vertical-align: middle; }
+.ledger__tbl thead th {
+  height: 52px; border-top: 0; border-bottom: 1px solid var(--gh-ink);
+  text-align: right;
+  font-family: var(--font-mono); font-weight: 600; font-size: 16px; letter-spacing: .1em; text-transform: uppercase; color: var(--gh-gold-ink);
+}
+.ledger__tbl thead th:first-child { text-align: left; }
+.ledger__tbl tbody th { text-align: left; font-family: var(--font-ui); font-weight: 400; font-size: 17px; line-height: 1.35; color: var(--gh-ink-2); }
+.ledger__tbl td {
+  text-align: right; white-space: nowrap;
+  font-family: var(--font-word); font-weight: 600; font-size: clamp(30px, 2.6vw, 38px); line-height: 1; letter-spacing: -.01em;
+  font-variant-numeric: lining-nums; color: var(--gh-ink);
+}
+.ledger__tbl td.is-none { font-family: var(--font-ui); font-weight: 400; font-size: 22px; color: var(--gh-ink-2); }
+.ledger__tbl td.is-fee { color: var(--gh-gold-ink); }
+.ledger__tbl tfoot th, .ledger__tbl tfoot td { height: 96px; border-top: 1px solid var(--gh-ink); border-bottom: 1px solid var(--gh-ink); }
+.ledger__tbl tfoot th { text-align: left; font-family: var(--font-ui); font-weight: 600; font-size: 17px; color: var(--gh-ink); }
+.ledger__tbl tfoot td { font-size: clamp(40px, 4.2vw, 60px); }
+/* the Glonari column: a paper panel, from the header to the end of the difference below */
+.ledger__tbl th:nth-child(3), .ledger__tbl td:nth-child(3) { background: var(--gh-paper); padding-right: 28px; }
+.ledger__tbl th:nth-child(2), .ledger__tbl td:nth-child(2) { padding-right: 28px; }
+
+.ledger__after { display: grid; grid-template-columns: 38% 28% 34%; }
+.ledger__delta { grid-column: 3; margin: 0; padding: 22px 28px 30px; background: var(--gh-paper); font-size: 17px; line-height: 1.5; color: var(--gh-ink-2); }
+.ledger__delta strong {
+  display: block; margin-bottom: 12px; text-wrap: balance;
+  font-family: var(--font-display); font-weight: 500; font-size: clamp(22px, 1.8vw, 25px); line-height: 1.2; color: var(--gh-gold-ink);
+  font-variant-numeric: lining-nums; font-feature-settings: "lnum" 1;
+}
+
+@media (max-width: 1199px) {
+  .ledger__grid { grid-template-columns: minmax(0, 1fr); }
+  .ledger__portrait { display: none; }   /* single column: the photo would push the table a screen away */
+}
+/* phones: each line becomes a small card: the label, then the two columns side by side with their names */
+@media (max-width: 700px) {
+  .ledger__tbl, .ledger__tbl tbody, .ledger__tbl tfoot, .ledger__tbl tr { display: block; }
+  .ledger__tbl thead { display: none; }
+  .ledger__tbl col { display: none; }
+  .ledger__tbl tr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid rgba(31, 26, 20, .28); padding-top: 14px; }
+  .ledger__tbl tfoot tr { border-top: 1px solid var(--gh-ink); border-bottom: 1px solid var(--gh-ink); }
+  .ledger__tbl th, .ledger__tbl td { display: block; height: auto; border: 0 !important; }
+  .ledger__tbl th { grid-column: 1 / -1; padding: 0 0 10px; }
+  .ledger__tbl td { padding: 10px 14px 14px; text-align: left; font-size: 30px; }
+  .ledger__tbl tfoot td { font-size: 36px; }
+  .ledger__tbl td::before {
+    content: attr(data-label); display: block; margin-bottom: 8px;
+    font-family: var(--font-mono); font-weight: 600; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--gh-gold-ink);
+  }
+  .ledger__tbl td:nth-child(2) { padding-left: 0; }
+  .ledger__tbl th:nth-child(3), .ledger__tbl td:nth-child(3) { padding-right: 14px; }
+  .ledger__tbl td.is-none { font-size: 22px; }
+  .ledger__after { display: block; }
+  .ledger__delta { padding: 22px 20px 26px; }
+}
+
+/* ==========================================================
+   4. Find your home
+   ========================================================== */
+.find { padding-top: var(--section-y); }
+/* Editorial spread: headline and phrase left, one tall arch with a single video right; a quiet paper strip follows. */
+.important { margin-top: var(--section-y); }
+.important__sheet {
+  padding-block: clamp(56px, 7vw, 104px);
+  background: var(--gh-paper);
+  border-block: 1px solid var(--gh-line);
+}
+.important__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  gap: 32px clamp(40px, 7vw, 112px);
+  align-items: start;
+}
+.important__label {
+  margin: 0;
+  font-family: var(--font-word);
+  font-weight: 600;
+  font-size: clamp(48px, 6.4vw, 96px);
+  line-height: .9;
+  color: var(--gh-gold-ink);
+}
+.important__rows p {
+  margin: 0;
+  padding: 22px 0;
+  border-top: 1px solid var(--gh-line);
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(19px, 1.7vw, 24px);
+  line-height: 1.4;
+  color: var(--gh-ink);
+}
+.important__rows p:first-child { padding-top: 0; border-top: 0; }
+@media (max-width: 768px) {
+  .important__grid { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+}
+
+.find__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) calc(min(78svh, 820px) * 2 / 3);
+  gap: 0 clamp(40px, 7vw, 112px);
+  align-items: end;
+}
+.find__head { min-width: 0; padding-bottom: 8px; }
+.find__head .eyebrow { margin: 0 0 20px; }
+.find__title { margin: 0 0 28px; max-width: 12ch; font-size: clamp(44px, 5.6vw, 84px); line-height: 1; }
+.find__lead { margin: 0; max-width: 420px; font-family: var(--font-display); font-weight: 500; font-size: clamp(21px, 1.8vw, 26px); line-height: 1.32; }
+
+/* The arch with the video (.find__arch / .find__video) lives in main.css, shared with How It Works 02B. */
+
+/* Quiet light strip right after the screen: no pin, no video, no cards */
+.find__strip {
+  margin-top: var(--section-y);
+  padding-block: clamp(56px, 7vw, 104px);
+  background: var(--gh-paper);
+  border-block: 1px solid var(--gh-line);
+}
+/* two paragraphs on different heights (left lower, right higher), link under the right one, then a 3:1 panorama that bleeds off the right edge */
+.find__strip-in {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 5fr);
+  gap: 0 clamp(40px, 8vw, 128px);
+  align-items: start;
+  justify-content: space-between;
+}
+.find__strip-in p { margin: 0 0 16px; font-size: 18px; line-height: 1.6; color: var(--gh-ink-2); }
+.find__p1 { grid-column: 1; margin-top: clamp(40px, 5vw, 80px) !important; }
+.find__p2 { grid-column: 2; }
+.find__strip-in .link-arrow { margin: 8px 0 0; color: var(--gh-ink); }
+.find__pano {
+  display: block;
+  width: calc(100% - max(var(--page-pad), (100% - var(--container)) / 2));
+  margin: clamp(48px, 5vw, 72px) 0 0 auto;
+  aspect-ratio: 3 / 1;
+  object-fit: cover;
+  border-radius: 18px 0 0 18px;
+}
+.find__strip .find__note { margin: clamp(40px, 4vw, 56px) 0 0; padding-top: 20px; max-width: none; border-top: 1px solid var(--gh-line); font-size: 16px; line-height: 1.55; color: var(--gh-ink-2); }
+
+@media (max-width: 768px) {
+  .find__grid { grid-template-columns: minmax(0, 1fr); row-gap: 40px; align-items: start; }
+  .find__title { max-width: none; font-size: clamp(36px, 10vw, 52px); }
+  .find__strip-in { grid-template-columns: minmax(0, 1fr); }
+  .find__p1, .find__p2 { grid-column: 1; }
+  .find__p1 { margin-top: 0 !important; }
+  .find__p2 { margin-left: 0; }
+}
+/* ==========================================================
+   5. Meet Gia — the photo first (chat across its lower left corner),
+   the text narrow beside it, then the big headline with the three points beside it,
+   then the closing line and the note. Paper only.
+   ========================================================== */
+.gia { padding-top: var(--section-y); }
+.gia__wrap { width: min(100%, 1400px); margin-inline: auto; padding-inline: var(--page-pad); }
+.gia__top { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.2vw, 32px); align-items: start; }
+.gia__text { grid-column: 1 / 5; grid-row: 1; min-width: 0; padding-top: 28px; }
+.gia__text .eyebrow { margin: 0 0 24px; }
+.gia__lead { margin: 0 0 18px; font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.3; color: var(--gh-ink); }
+.gia__text > p:not(.eyebrow) { margin: 0 0 16px; color: var(--gh-ink-2); }
+.gia__text > p.gia__lead { color: var(--gh-ink); }
+.gia__links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; margin-top: 20px; }
+.gia__text .link-arrow { margin-top: 0; color: var(--gh-ink); }
+
+.gia__photo { grid-column: 5 / 13; grid-row: 1; position: relative; min-width: 0; }
+.gia__room { display: block; width: 100%; aspect-ratio: 859 / 520; object-fit: cover; object-position: 50% 58%; border-radius: var(--radius); }
+.gia .chat { position: absolute; left: -96px; bottom: -40px; width: 360px; }
+
+.gia__mid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: clamp(20px, 2.2vw, 32px); align-items: end; margin-top: clamp(80px, 7.8vw, 112px); }
+.gia__title { grid-column: 1 / 8; margin: 0; font-family: var(--font-word); font-weight: 500; font-size: clamp(56px, 8.6vw, 124px); line-height: .95; letter-spacing: -.015em; }
+.gia__title span { display: block; white-space: nowrap; }
+.gia__title span:nth-child(3) { color: var(--gh-gold-ink); }
+.gia__points { grid-column: 9 / 13; margin: 0; padding: 0; list-style: none; }
+.gia__points li { padding: 16px 0 18px; border-top: 1px solid var(--gh-line); font-size: 17px; line-height: 1.5; color: var(--gh-ink-2); }
+.gia__points strong { display: block; margin-bottom: 4px; font-family: var(--font-display); font-weight: 500; font-size: 24px; line-height: 1.25; color: var(--gh-ink); }
+
+.gia__end { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 24px clamp(40px, 6.7vw, 96px); align-items: end; margin-top: clamp(64px, 6.7vw, 96px); }
+.gia__closing { margin: 0; font-family: var(--font-word); font-weight: 500; font-size: clamp(34px, 4vw, 58px); line-height: 1.02; letter-spacing: -.01em; text-wrap: balance; }
+.gia__note { margin: 0; font-size: 16px; line-height: 1.55; color: var(--gh-ink-2); padding-top: 16px; border-top: 1px solid var(--gh-line); }
+
+/* the typing dots share the cell of Gia's (still invisible) answer, so the card never changes height while it types */
+.gia .chat__body > .msg--first { grid-row: 1; grid-column: 1; }
+.gia .chat__body > .msg--typing, .gia .chat__body > .msg--gia { grid-row: 2; grid-column: 1; align-self: start; }
+.js .gia .chat [data-msg] { opacity: 0; transform: translateY(10px); transition: opacity .5s var(--ease), transform .5s var(--ease); }
+.js .gia .chat [data-msg].is-shown { opacity: 1; transform: none; }
+
+@media (max-width: 1100px) {
+  .gia__top { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .gia__text, .gia__photo { grid-column: 1; grid-row: auto; }
+  .gia__text { padding-top: 0; max-width: 560px; }
+  .gia .chat { left: 24px; bottom: -40px; }
+  .gia__mid { grid-template-columns: minmax(0, 1fr); row-gap: 48px; margin-top: 96px; }
+  .gia__title, .gia__points { grid-column: 1; }
+  .gia__points { max-width: 560px; }
+  .gia__end { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .gia__room { aspect-ratio: 4 / 3; }
+  .gia .chat { position: relative; left: auto; bottom: auto; width: 92%; margin: -72px auto 0; }
+  .gia__top { row-gap: 32px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .js .gia .chat [data-msg] { opacity: 1; transform: none; transition: none; }
+}
+
+/* ==========================================================
+   6. Your future — dark band (hard edges, DS 4.1)
+   Heading across the full width, three large staggered photos, each with its word
+   and a short gold dash, then one strip with the paragraph and the button.
+   Placeholder photos (placeholder-future-…). No scroll motion: panels only reveal.
+   ========================================================== */
+.future {
+  margin-top: var(--section-y);
+  padding: var(--section-y) 0;
+  background: var(--gh-brown);
+  color: var(--gp-text);
+  overflow: hidden;
+}
+/* Collage = a scene of fixed proportion (1672/827) as wide as the window; children are placed in % of the scene,
+   measured on reference/home-future-collage-light-REFERENCE.png (dark ground). Top of the scene = top of the heading,
+   bottom of the scene = bottom of the Buy photo. */
+.future__ebwrap { padding-bottom: 18px; }
+.future__eyebrow { margin: 0; }
+.future__collage { --lx: calc((100vw - min(100vw, 1336px)) / 2 + var(--page-pad)); position: relative; aspect-ratio: 1672 / 827; }
+.future__fig { display: contents; margin: 0; }
+.future__head, .future__ph, .future__collage figcaption { position: absolute; }
+.future__head { left: var(--lx); top: 0; width: calc(43.2vw - var(--lx) - 28px); }
+.future__title {
+  margin: 0;
+  font-family: var(--font-word);
+  font-weight: 500;
+  /* never wider than the gap between the container edge and the Transfer photo (43.2%) */
+  font-size: min(4vw, calc((43.2vw - var(--lx) - 28px) / 7.4));
+  line-height: 1;
+  letter-spacing: -.015em;
+}
+.future__title span { display: block; }
+.future__today { color: var(--gp-text); white-space: nowrap; }
+.future__tomorrow { color: var(--gp-champagne); font-style: italic; }
+.future__collage::before { content: ""; position: absolute; left: var(--lx); top: 27%; width: 4.8%; height: 2px; background: var(--gp-gold-mid); }
+
+.future__ph { overflow: hidden; background: #1a1008; }
+.future__ph img { display: block; width: 100%; height: 100%; object-fit: cover; filter: saturate(.88) brightness(.94); }
+.future__fig--1 .future__ph { left: 2.4%; top: 31.7%; width: 33.7%; height: 67.4%; }
+.future__fig--1 img { object-position: 50% 40%; }
+.future__fig--2 .future__ph { left: 43.2%; top: 4.2%; width: 21.1%; height: 52.6%; z-index: 2; }
+.future__fig--2 img { object-position: 45% 50%; }
+.future__fig--3 .future__ph { left: 51.9%; top: 41.4%; width: 32.8%; height: 58.6%; z-index: 1; }
+.future__fig--3 img { object-position: 50% 35%; }
+
+.future__collage figcaption { font-size: max(16px, 1.15vw); line-height: 1.5; color: var(--gp-text-2); }
+.future__collage figcaption::before { content: ""; display: block; width: 64px; height: 2px; margin-bottom: 18px; background: var(--gp-gold-mid); }
+.future__collage figcaption strong {
+  display: block; margin-bottom: 4px;
+  font-family: var(--font-word); font-style: italic; font-weight: 600;
+  font-size: clamp(30px, 3.8vw, 68px); line-height: 1.05; color: var(--gp-champagne);
+}
+.future__fig--1 figcaption { left: 37.5%; top: 68%; width: 14%; }
+.future__fig--2 figcaption { left: 67.5%; top: 9.8%; width: 16.5%; }
+.future__fig--3 figcaption { left: 86.8%; top: 53.9%; width: 10.6%; }
+
+.future__foot {
+  display: flex; justify-content: space-between; align-items: flex-end; gap: 64px;
+  margin-top: clamp(64px, 6vw, 88px); padding-top: 36px;
+  border-top: 1px solid rgba(197, 142, 66, .6);
+}
+.future__foot p { margin: 0; max-width: 760px; font-size: 18px; line-height: 1.6; color: var(--gp-text-2); }
+.future__foot .btn { flex: none; }
+
+/* the fee note: a narrow light strip right under the dark band, plain text, no picture */
+.future__note {
+  padding-block: clamp(40px, 5vw, 72px);
+  background: var(--gh-paper);
+  border-bottom: 1px solid var(--gh-line);
+}
+.future__note p { margin: 0; max-width: 760px; font-size: 18px; line-height: 1.6; color: var(--gh-ink-2); }
+
+@media (max-width: 900px) {
+  .future__foot { flex-direction: column; align-items: flex-start; gap: 28px; }
+}
+/* up to 1050px the Stay / Buy captions (16px) no longer fit inside the scene (bottom at 99-100% at 1024-1001px): one column */
+@media (max-width: 1050px) {
+  .future__collage { aspect-ratio: auto; width: min(100%, 1336px); margin-inline: auto; padding-inline: var(--page-pad); box-sizing: border-box; }
+  .future__collage::before { display: none; }
+  .future__head, .future__ph, .future__collage figcaption { position: static; width: auto; }
+  .future__head { margin-bottom: 64px; }
+  .future__title { font-size: clamp(36px, 9.6vw, 72px); }
+  .future__title::after { content: ""; display: block; width: 64px; height: 2px; margin-top: 28px; background: var(--gp-gold-mid); }
+  .future__fig { display: block; margin: 0 0 72px; }
+  .future__fig--3 { margin-bottom: 0; }
+  .future__fig--1 .future__ph, .future__fig--2 .future__ph, .future__fig--3 .future__ph { position: static; width: auto; height: auto; aspect-ratio: 4 / 3; }
+  .future__collage figcaption { font-size: 18px; padding-top: 28px; }
+  .future__collage figcaption strong { font-size: clamp(34px, 6vw, 48px); }
+  .future__foot { margin-top: 72px; }
+}
+
+/* ==========================================================
+   7. Final invitation
+   ========================================================== */
+.cta { padding-top: 0; }
+.cta__stage {
+  position: relative;
+  overflow: hidden;
+  min-height: 100svh;
+  display: flex;
+  justify-content: center;
+  isolation: isolate;
+  color: var(--gp-text);
+  text-align: center;
+}
+.cta__img {
+  position: absolute;
+  inset: 0;
+  z-index: -3;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 78%;
+}
+/* The "evening" copy: same photo, darker and calmer. Its opacity is
+   what changes on scroll, so no filter is animated. */
+.cta__img--dusk { z-index: -2; filter: brightness(.42) saturate(.85) contrast(1.05); opacity: .55; }
+.cta__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgba(20, 14, 10, .62) 0%, rgba(20, 14, 10, .44) 40%, rgba(20, 14, 10, .14) 66%, rgba(20, 14, 10, 0) 84%);
+}
+.cta__copy {
+  max-width: 760px;
+  padding: calc(var(--header-h) + 9svh) var(--page-pad) 48px;
+}
+.cta__copy > p { max-width: 560px; margin-inline: auto; color: rgba(246, 240, 231, .9); text-shadow: 0 1px 14px rgba(5, 4, 2, .35); }
+.cta__title {
+  margin: 0 0 22px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(38px, 5.2vw, 78px);
+  line-height: 1.05;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(5, 4, 2, .3);
+}
+.cta__buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin: 32px 0 26px; }
+.cta__small { font-size: 15px; }
+.cta__small a { font-weight: 500; text-underline-offset: 4px; }
+.cta + * { margin-top: 0; }
+/* "Availability, eligibility and terms apply." — a calm paper strip under the scene (16px, not on the photo) */
+.cta__note {
+  margin: 0;
+  padding: 28px var(--page-pad);
+  background: var(--gh-paper);
+  border-top: 1px solid var(--gh-line);
+  text-align: center;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--gh-ink-2);
+}
