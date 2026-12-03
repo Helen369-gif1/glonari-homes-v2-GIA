@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>Gia | Security Test</title><style>body{font:16px/1.6 system-ui,sans-serif;background:#f5f4ef;color:#25352e;padding:24px}main{max-width:650px;margin:40px auto;background:white;border:1px solid #ddd;border-radius:16px;padding:28px}button{font:inherit;background:#285e49;color:white;border:0;border-radius:8px;padding:12px 18px;cursor:pointer}button:disabled{opacity:.5}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f0f3ef;padding:16px;border-radius:8px}</style></head><body><main><h1>Gia Homes AI — Security Test</h1><p>Test anonymous sign-in without a CAPTCHA token. This test does not call Gemini.</p><button id="test">Test without CAPTCHA</button><pre id="result" role="status">Ready.</pre></main><script>
+const button=document.getElementById('test');
+const result=document.getElementById('result');
+button.onclick=async()=>{
+ button.disabled=true;result.textContent='Testing...';
+ try{
+  const response=await fetch('https://ujpzpyshvxutvhyyfcbe.supabase.co/auth/v1/signup',{method:'POST',headers:{'apikey':'sb_publishable_R8k4ek1DUyDmt2s4OmdvYA_cFvSyP8s','Content-Type':'application/json'},body:'{}'});
+  const data=await response.json();
+  const code=typeof data.code==='string'?data.code:'';
+  const message=typeof data.msg==='string'?data.msg:typeof data.message==='string'?data.message:'';
+  const verdict=response.ok?'FAIL: signup accepted without CAPTCHA. An extra guest account may have been created.':code==='captcha_failed'?'PASS: CAPTCHA required.':'INCONCLUSIVE: inspect the rejection reason.';
+  result.textContent=verdict+'\nHTTP: '+response.status+'\nCode: '+code+'\nMessage: '+message;
+ }catch(e){result.textContent='INCONCLUSIVE: network or response error.';}
+};
+</script></body></html>
