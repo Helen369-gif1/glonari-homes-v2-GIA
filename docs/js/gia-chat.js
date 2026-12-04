@@ -4,9 +4,6 @@
    page's memory only (no storage of any kind). Supabase / Turnstile load on first use. */
 (() => {
   "use strict";
-  /* DIAGNOSTIC BUILD diag-1: logging only, behaviour unchanged. Never logs messages or tokens. */
-  const diag = (...a) => console.warn("[Gia diag]", new Date().toISOString().slice(11, 23), ...a);
-  diag("build diag-1 loaded");
   const SUPABASE_URL = "https://ujpzpyshvxutvhyyfcbe.supabase.co";
   const SUPABASE_KEY = "sb_publishable_R8k4ek1DUyDmt2s4OmdvYA_cFvSyP8s"; // publishable key, same as gia-test.html
   const TURNSTILE_SITE = "0x4AAAAAAGcAi0dpl0L5tc98";
@@ -14,6 +11,11 @@
   const MSG_DOWN = "I'm temporarily unavailable. Please try again in a moment.";
   const MSG_LIMIT = "We've had a lot of questions in a short time. Please wait a little while, then ask me again.";
   const MSG_SECURITY = "I couldn't complete the security check. Please try again in a moment.";
+  const LIMIT_CODES = ["user_minute_limit", "user_daily_limit", "global_minute_limit", "global_daily_limit", "gemini_limit"];
+  const LOAD_TIMEOUT = 20000, CHECK_TIMEOUT = 45000, INTERACTIVE_TIMEOUT = 120000, SIGNIN_TIMEOUT = 20000;
+  const REQUEST_TIMEOUT = 75000; // longer than the server's own 60 s Gemini timeout
+  const MAX_CHECK_ERRORS = 3;
+  console.info("[Gia] build fix-1");
 
   const $ = (s, r = document) => r.querySelector(s);
   const panel = $("[data-gia-panel]");
@@ -139,55 +141,91 @@
     new IntersectionObserver(([en]) => { pastHero = !en.isIntersecting && en.boundingClientRect.top < 0; setFab(); }).observe(heroEl);
   }
 
-  /* ---------- guest session (Supabase + Turnstile), created once ---------- */
-  let client = null, ready = false, sessionPromise = null, widget = null, tokenWaiter = null;
-  function loadScript(src) {
-    return new Promise((res, rej) => {
-      const s = document.createElement("script"); s.src = src; s.async = true;
-      s.onload = res; s.onerror = () => rej(new Error("load"));
-      document.head.append(s);
+  /* ---------- guest session (Supabase + Turnstile), reused until the server rejects it ---------- */
+  let client = null, ready = false, sessionPromise = null, widget = null, tokenWaiter = null, challengeOpen = false;
+  function failure(kind, cause) { const e = new Error(kind); e.kind = kind; e.cause = cause; return e; }
+  function withTimeout(promise, ms, kind) {
+    return new Promise((resolve, reject) => {
+      const t = setTimeout(() => reject(failure(kind, "timeout")), ms);
+      promise.then((v) => { clearTimeout(t); resolve(v); }, (e) => { clearTimeout(t); reject(e); });
     });
+  }
+  function loadScript(src) {
+    const s = document.createElement("script"); s.src = src; s.async = true;
+    const loaded = new Promise((res, rej) => { s.onload = res; s.onerror = () => rej(failure("load", src)); });
+    document.head.append(s);
+    return withTimeout(loaded, LOAD_TIMEOUT, "load").catch((e) => { s.remove(); throw e; });
   }
   async function loadLibs() {
     const jobs = [];
     if (!window.supabase) jobs.push(loadScript("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"));
     if (!window.turnstile) jobs.push(loadScript("https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit"));
     await Promise.all(jobs);
-    if (!window.supabase || !window.turnstile) throw new Error("load");
+    if (!window.supabase || !window.turnstile) throw failure("load", "library missing");
   }
+  function showCheck(open) { challengeOpen = open; check.hidden = !open; }
   function waitForToken() {
     return new Promise((resolve, reject) => {
-      tokenWaiter = { resolve, reject };
-      diag(widget ? "turnstile reset" : "turnstile render", { checkDisplay: getComputedStyle(check).display, boxWidth: captchaBox.offsetWidth, panelOpen: panel.classList.contains("is-open") });
-      if (!widget) {
+      let timer = 0, errors = 0, lastCode = "";
+      const started = Date.now();
+      const settle = () => { clearTimeout(timer); tokenWaiter = null; showCheck(false); };
+      const arm = (ms) => { clearTimeout(timer); timer = setTimeout(() => tokenWaiter && tokenWaiter.fail("no answer in time"), ms); };
+      tokenWaiter = {
+        ok(t) { settle(); resolve(t); },
+        fail(why) { settle(); console.warn("[Gia] security check failed:", why, lastCode, (Date.now() - started) + " ms"); reject(failure("captcha", why)); },
+        // Turnstile retries by itself after an error, so one error is not yet a failure
+        error(code) { lastCode = "code " + code; console.warn("[Gia] security check error, waiting for retry:", code); if (++errors >= MAX_CHECK_ERRORS) this.fail("repeated errors"); },
+        interactive() { showCheck(true); arm(INTERACTIVE_TIMEOUT); scroller.scrollTop = scroller.scrollHeight; }
+      };
+      arm(CHECK_TIMEOUT);
+      if (widget === null) {
         widget = window.turnstile.render(captchaBox, {
           sitekey: TURNSTILE_SITE, language: "en", appearance: "interaction-only",
-          callback(t) { diag("turnstile token received", { waiting: !!tokenWaiter }); check.hidden = true; if (tokenWaiter) { tokenWaiter.resolve(t); tokenWaiter = null; } },
-          "after-interactive-callback"() { diag("turnstile after-interactive"); },
-          "unsupported-callback"() { diag("turnstile unsupported browser"); },
-          "before-interactive-callback"() { diag("turnstile before-interactive"); check.hidden = false; scroller.scrollTop = scroller.scrollHeight; },
-          "error-callback"(code) { diag("turnstile ERROR code", code); fail(); }, "expired-callback"() { diag("turnstile token expired"); fail(); }, "timeout-callback"() { diag("turnstile challenge timeout"); fail(); }
+          callback(t) { if (tokenWaiter) tokenWaiter.ok(t); },
+          "before-interactive-callback"() { if (tokenWaiter) tokenWaiter.interactive(); },
+          "error-callback"(code) { if (tokenWaiter) tokenWaiter.error(code); return true; },
+          "expired-callback"() { if (tokenWaiter) tokenWaiter.fail("token expired"); },
+          "timeout-callback"() { if (tokenWaiter) tokenWaiter.fail("challenge timed out"); },
+          "unsupported-callback"() { if (tokenWaiter) tokenWaiter.fail("unsupported browser"); }
         });
       } else window.turnstile.reset(widget);
-      function fail() { check.hidden = true; if (tokenWaiter) { tokenWaiter.reject(new Error("captcha")); tokenWaiter = null; } }
     });
   }
   async function startSession() {
-    diag("loading libraries");
     await loadLibs();
-    diag("libraries ready");
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false } });
     const captchaToken = await waitForToken();
-    const { data, error } = await client.auth.signInAnonymously({ options: { captchaToken } });
-    diag("guest sign-in result", error ? { status: error.status, code: error.code, message: error.message } : "ok");
-    if (error) throw error;
-    if (!data.session || data.user?.is_anonymous !== true) throw new Error("Anonymous session not confirmed");
+    const { data, error } = await withTimeout(client.auth.signInAnonymously({ options: { captchaToken } }), SIGNIN_TIMEOUT, "signin");
+    if (error) {
+      console.warn("[Gia] guest sign-in rejected:", error.status, error.code, error.message);
+      throw failure(error.status === 429 ? "limit" : /captcha/i.test(error.message || "") ? "captcha" : "signin", error);
+    }
+    if (!data.session || data.user?.is_anonymous !== true) throw failure("signin", "anonymous session not confirmed");
     ready = true;
   }
   function ensureSession() {
     if (ready) return Promise.resolve();
     if (!sessionPromise) sessionPromise = startSession().finally(() => { sessionPromise = null; });
     return sessionPromise;
+  }
+
+  /* one request with the current guest session; null means the session is no longer valid */
+  async function send(message) {
+    const { data, error } = await withTimeout(client.auth.getSession(), SIGNIN_TIMEOUT, "signin");
+    if (error || !data.session) return null;
+    const abort = new AbortController();
+    const timer = setTimeout(() => abort.abort(), REQUEST_TIMEOUT);
+    try {
+      const res = await fetch(SUPABASE_URL + "/functions/v1/gia-chat-public", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + data.session.access_token },
+        body: requestBody(message),
+        signal: abort.signal
+      });
+      let body = {};
+      try { body = await res.json(); } catch (_) {}
+      return res.status === 401 ? null : { res, body };
+    } finally { clearTimeout(timer); }
   }
 
   /* ---------- sending ---------- */
@@ -222,34 +260,32 @@
     try {
       await panelSettled;
       if (mine !== epoch) return;
-      stage = "session (libraries, Turnstile, guest sign-in)";
-      try { await ensureSession(); }
-      catch (e) { if (mine === epoch) { setBusy(false); fallback(e && e.message === "load" ? MSG_DOWN : MSG_SECURITY, e); } return; }
-      if (mine !== epoch) return;
-      stage = "getSession";
-      const { data, error } = await client.auth.getSession();
-      if (error || !data.session) throw new Error("Guest session unavailable");
-      stage = "request";
-      const res = await fetch(SUPABASE_URL + "/functions/v1/gia-chat-public", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + data.session.access_token },
-        body: requestBody(message)
-      });
-      diag("function HTTP status", res.status);
-      let body = {};
-      try { body = await res.json(); } catch (_) {}
-      if (mine !== epoch) return; // conversation was reset while waiting
+      let result = null;
+      // second pass only if the session was rejected: the server refuses it before counting the request or calling Gemini
+      for (let attempt = 0; attempt < 2 && !result; attempt++) {
+        stage = "session (libraries, Turnstile, guest sign-in)";
+        await ensureSession();
+        if (mine !== epoch) return;
+        stage = "request";
+        result = await send(message);
+        if (mine !== epoch) return; // conversation was reset while waiting
+        if (!result) ready = false;
+      }
+      if (!result) throw failure("signin", "guest session rejected twice");
+      const { res, body } = result;
       if (res.ok && typeof body.reply === "string" && body.reply.trim()) {
         remember(message, body.reply);
         addMsg("gia", body.reply);
         if (input.value.trim() === message) { input.value = ""; autosize(); }
         if (heroInput.value.trim() === message) heroInput.value = "";
       } else {
-        const code = String(body.code || "").toLowerCase();
-        fallback(res.status === 429 || /rate|limit|quota/.test(code) ? MSG_LIMIT : MSG_DOWN, "HTTP " + res.status + " " + (body.code || body.error || ""));
+        const code = String(body.code || "");
+        const text = LIMIT_CODES.includes(code) && typeof body.error === "string" ? body.error : res.status === 429 ? MSG_LIMIT : MSG_DOWN;
+        fallback(text, "HTTP " + res.status + " " + (body.code || body.error || ""));
       }
     } catch (e) {
-      fallback(MSG_DOWN, e);
+      const kind = e && e.kind;
+      fallback(kind === "captcha" ? MSG_SECURITY : kind === "limit" ? MSG_LIMIT : MSG_DOWN, (e && e.cause) || e);
     } finally {
       if (mine === epoch) setBusy(false);
     }
@@ -257,7 +293,7 @@
 
   function newConversation() {
     epoch++; history = []; log.replaceChildren(); welcome.hidden = false; scroller.scrollTop = 0;
-    check.hidden = true; setBusy(false);
+    showCheck(challengeOpen); setBusy(false); // a pending interactive check stays visible
     input.value = ""; autosize();
     if (wide.matches) input.focus({ preventScroll: true });
   }
