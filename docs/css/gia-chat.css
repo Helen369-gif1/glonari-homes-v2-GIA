@@ -1,0 +1,163 @@
+/* ==========================================================
+   Gia on the FAQs page: hero invitation, chat panel, floating button.
+   Loaded after faqs.css. Palette and type come from main.css tokens.
+   ========================================================== */
+
+/* ---------- Hero: asymmetric, FAQ headline left, Gia right ---------- */
+.faq-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(48px, 7vw, 72px); align-items: start; }
+.faq-hero__title { font-size: clamp(44px, 5.6vw, 92px); max-width: 9em; }
+.faq-hero__copy { margin: clamp(40px, 5vw, 72px) 0 0; max-width: 520px; }
+.faq-hero__jump { margin-top: 28px; }
+
+.gia-invite { position: relative; }
+.gia-invite__photo {
+  display: block; width: 100%; aspect-ratio: 1 / .86; object-fit: cover; object-position: 50% 0;
+  border-radius: 4px 4px 4px 120px;
+  box-shadow: var(--shadow-panel);
+}
+.gia-invite__body { padding: 28px 0 0; }
+.gia-invite__title {
+  margin: 4px 0 14px; font-family: var(--font-display); font-weight: 500;
+  font-size: clamp(34px, 3.2vw, 48px); line-height: 1.06; letter-spacing: -.01em; color: var(--gh-ink);
+}
+.gia-invite__text { margin: 0 0 24px; max-width: 30em; font-size: 18px; line-height: 1.6; color: var(--gh-ink-2); }
+.gia-invite__form {
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 22px;
+  background: var(--gh-paper); border: 1px solid var(--gp-gold-mid); border-radius: 999px;
+  box-shadow: 0 10px 28px -16px rgba(31, 22, 12, .35);
+  transition: border-color .3s var(--ease), box-shadow .3s var(--ease);
+}
+.gia-invite__form:focus-within { border-color: var(--gh-gold-ink); box-shadow: 0 0 0 3px rgba(197, 142, 66, .28), 0 10px 28px -16px rgba(31, 22, 12, .35); }
+.gia-invite__input { flex: 1; min-width: 0; height: 48px; border: 0; outline: 0; background: transparent; font: 400 17px/1.2 var(--font-ui); color: var(--gh-ink); }
+.gia-invite__input::placeholder { color: var(--gh-ink-2); opacity: 1; }
+.gia-invite__btn { min-height: 48px; padding: 0 24px; cursor: pointer; }
+.gia-invite__btn:disabled { opacity: .55; cursor: default; }
+.gia-invite__fine { margin: 14px 0 0 22px; font-size: 16px; color: var(--gh-ink-2); }
+
+@media (min-width: 1024px) {
+  .faq-hero__grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 24px; }
+  .faq-hero__main { grid-column: 1 / 8; }
+  .faq-hero { padding-top: calc(var(--header-h) + 48px); }
+  .gia-invite { grid-column: 8 / 13; }
+  .gia-invite__photo { width: 74%; margin-left: auto; aspect-ratio: 1 / .8; object-position: 50% 0; }
+  .gia-invite__body { padding-top: 18px; }
+  .gia-invite__title { margin-bottom: 8px; }
+  .gia-invite__text { margin-bottom: 14px; }
+}
+@media (max-width: 480px) {
+  .gia-invite__form { flex-wrap: wrap; border-radius: 28px; padding: 6px 6px 6px 18px; }
+  .gia-invite__input { flex-basis: 100%; }
+  .gia-invite__btn { width: 100%; }
+  .gia-invite__photo { border-bottom-left-radius: 72px; }
+}
+
+/* ---------- Floating button ---------- */
+.gia-fab {
+  position: fixed; right: max(24px, env(safe-area-inset-right)); bottom: max(24px, env(safe-area-inset-bottom)); z-index: 150;
+  display: inline-flex; align-items: center; gap: 12px; min-width: 250px; height: 80px; padding: 11px 20px 11px 11px;
+  border: 1px solid var(--gp-gold-mid); border-radius: 999px; background: var(--gh-paper); color: var(--gh-ink);
+  font-family: var(--font-ui); text-align: left; cursor: pointer; box-shadow: var(--shadow-panel);
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .4s var(--ease), transform .4s var(--ease), background-color .3s var(--ease);
+}
+.gia-fab[hidden] { display: none; }
+.gia-fab.is-shown { opacity: 1; transform: none; pointer-events: auto; }
+.gia-fab:hover { background: var(--gh-cream); }
+.gia-fab:focus-visible { outline: 2px solid var(--gh-gold-ink); outline-offset: 3px; }
+.gia-fab img { flex: none; width: 58px; height: 58px; border-radius: 50%; object-fit: cover; }
+.gia-fab__text { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+.gia-fab__text strong { font-family: var(--font-display); font-weight: 500; font-size: 23px; line-height: 1.1; }
+.gia-fab__text small { font-size: 13.5px; white-space: nowrap; line-height: 1.2; color: var(--gh-ink-2); }
+.gia-fab svg { flex: none; color: var(--gh-gold-ink); }
+@media (max-width: 600px) {
+  .gia-fab { right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); min-width: 0; height: 64px; gap: 10px; padding: 8px 16px 8px 8px; }
+  .gia-fab img { width: 46px; height: 46px; }
+  .gia-fab__text strong { font-size: 19px; }
+  .gia-fab__text small { font-size: 13px; }
+}
+
+/* ---------- Panel ---------- */
+.gia-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 200;
+  width: clamp(380px, 42vw, 640px); display: flex; flex-direction: column;
+  background: var(--gh-paper); color: var(--gh-ink);
+  box-shadow: -24px 0 60px -28px rgba(31, 22, 12, .45);
+  transform: translateX(104%); visibility: hidden;
+  transition: transform .5s var(--ease), visibility 0s linear .5s;
+}
+.gia-panel.is-open { transform: none; visibility: visible; transition: transform .5s var(--ease), visibility 0s; }
+.gia-panel__head { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--gh-line); }
+.gia-panel__avatar { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: none; }
+.gia-panel__id { flex: 1; min-width: 0; }
+.gia-panel__name { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 22px; line-height: 1.1; }
+.gia-panel__role { margin: 4px 0 0; font-size: 14px; color: var(--gh-ink-2); }
+.gia-panel__new, .gia-panel__close { font: inherit; cursor: pointer; background: none; color: var(--gh-ink); }
+.gia-panel__new { padding: 8px 4px; border: 0; border-bottom: 1px solid var(--gp-gold-mid); font: 500 14px/1.2 var(--font-ui); }
+.gia-panel__new:hover { color: var(--gh-gold-ink); }
+.gia-panel__close { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; }
+.gia-panel__close:hover { background: var(--gh-cream); }
+.gia-panel button:focus-visible, .gia-composer__input:focus-visible { outline: 2px solid var(--gh-gold-ink); outline-offset: 2px; }
+
+.gia-panel__scroll { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding: 22px 22px 8px; }
+.gia-panel__privacy { margin: 0; padding: 12px 20px 0; border-top: 1px solid var(--gh-line); background: var(--gh-paper); font-size: 16px; line-height: 1.4; color: var(--gh-ink-2); }
+
+.gia-log { display: flex; flex-direction: column; gap: 18px; }
+.gia-msg { max-width: 92%; font-size: 17px; line-height: 1.6; overflow-wrap: anywhere; }
+.gia-msg p { margin: 0 0 .75em; }
+.gia-msg > :last-child { margin-bottom: 0; }
+.gia-msg ul, .gia-msg ol { margin: 0 0 .75em; padding-left: 1.3em; }
+.gia-msg li { margin-bottom: .3em; }
+.gia-msg a { color: var(--gh-gold-ink); text-underline-offset: 3px; }
+.gia-msg code { padding: 1px 5px; background: var(--gh-cream); border-radius: 4px; font: 500 .9em var(--font-mono); }
+.gia-msg--user { align-self: flex-end; padding: 12px 16px; background: var(--gh-brown); color: var(--gh-cream); border-radius: 16px 16px 4px 16px; white-space: pre-wrap; }
+.gia-msg--gia { align-self: flex-start; padding: 14px 18px; background: var(--gh-cream); border-radius: 16px 16px 16px 4px; }
+.gia-msg--note { align-self: flex-start; padding: 12px 16px; border-left: 2px solid var(--gp-gold-mid); color: var(--gh-ink-2); }
+
+.gia-thinking { display: flex; align-items: center; gap: 10px; margin: 18px 0 0; font-size: 16px; color: var(--gh-ink-2); }
+.gia-thinking[hidden], .gia-check[hidden] { display: none; }
+.gia-thinking__dots { display: inline-flex; gap: 4px; }
+.gia-thinking__dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--gh-gold-ink); opacity: .35; animation: gia-dot 1.4s ease-in-out infinite; }
+.gia-thinking__dots i:nth-child(2) { animation-delay: .2s; }
+.gia-thinking__dots i:nth-child(3) { animation-delay: .4s; }
+@keyframes gia-dot { 0%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.gia-check { margin-top: 18px; font-size: 16px; color: var(--gh-ink-2); }
+.gia-check p { margin: 0 0 10px; }
+
+.gia-composer { display: flex; align-items: flex-end; gap: 8px; padding: 12px 18px max(18px, env(safe-area-inset-bottom)); background: var(--gh-paper); }
+.gia-composer__voice[hidden] { display: none; }
+.gia-composer__input {
+  flex: 1; min-width: 0; box-sizing: border-box; min-height: 48px; max-height: 160px; padding: 12px 18px; overflow-y: hidden; resize: none;
+  border: 1px solid var(--gp-gold-mid); border-radius: 22px; background: #fff; color: var(--gh-ink);
+  font: 400 17px/1.4 var(--font-ui);
+}
+.gia-composer__input::placeholder { color: var(--gh-ink-2); opacity: 1; }
+.gia-composer__send { flex: none; display: grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--gh-ink); color: var(--gh-cream); cursor: pointer; transition: background-color .3s var(--ease); }
+.gia-composer__send:hover { background: var(--gh-brown); }
+.gia-composer__send:disabled { opacity: .45; cursor: default; }
+
+@media (max-width: 768px) {
+  .gia-panel { width: 100%; box-shadow: none; }
+  .gia-panel__head { padding: 14px 12px 14px 16px; }
+  .gia-panel__scroll { padding: 18px 16px 8px; }
+  .gia-msg { max-width: 96%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gia-panel, .gia-panel.is-open, .gia-fab, .gia-invite__form { transition: none; }
+  .gia-thinking__dots i { animation: none; opacity: .7; }
+}
+
+/* ---------- Welcome state ---------- */
+.gia-welcome { display: flex; flex-direction: column; align-items: center; text-align: center; padding: clamp(8px, 4vh, 40px) 8px 8px; }
+.gia-welcome[hidden] { display: none; }
+.gia-welcome__photo { width: 108px; height: 108px; border-radius: 50%; object-fit: cover; box-shadow: var(--shadow-panel); }
+.gia-welcome__title { margin: 22px 0 0; font-family: var(--font-display); font-weight: 500; font-size: 38px; line-height: 1.08; letter-spacing: -.01em; }
+.gia-welcome__sub { margin: 8px 0 0; font-family: var(--font-display); font-size: 22px; line-height: 1.25; color: var(--gh-gold-ink); }
+.gia-welcome__text { margin: 14px 0 0; max-width: 24em; font-size: 17px; line-height: 1.6; color: var(--gh-ink-2); }
+.gia-welcome__ideas { list-style: none; margin: 28px 0 0; padding: 0; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 10px; }
+.gia-welcome__ideas button {
+  width: 100%; padding: 14px 20px; border: 1px solid var(--gp-gold-mid); border-radius: 999px; background: transparent; color: var(--gh-ink);
+  font: 500 16px/1.3 var(--font-ui); cursor: pointer; transition: background-color .3s var(--ease), border-color .3s var(--ease);
+}
+.gia-welcome__ideas button:hover:not(:disabled) { background: var(--gh-cream); border-color: var(--gh-gold-ink); }
+.gia-welcome__ideas button:disabled { opacity: .5; cursor: default; }
+@media (max-height: 700px) { .gia-welcome { padding-top: 0; } .gia-welcome__photo { width: 100px; height: 100px; } .gia-welcome__ideas { margin-top: 20px; } }
+@media (prefers-reduced-motion: reduce) { .gia-welcome__ideas button { transition: none; } }

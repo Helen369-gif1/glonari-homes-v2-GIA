@@ -2,6 +2,12 @@
 
 Last updated: 2026-11-22 (Home design pass). Update this file after every significant step so a new chat (on either computer) can resume without re-reading the whole conversation history. Keep entries short: decisions, what changed, open questions, next step — not a transcript.
 
+## 2026-12-04 (Gia live chat on FAQs) — not committed
+
+- FAQs hero is now asymmetric: headline + copy left, Gia photo + "Hi, I'm Gia. Let's talk." + real input right. Chat panel (right, 42vw, full screen on phones) and floating "Ask Gia" button (after the hero scrolls away). Files: `faqs.html` (hero + panel markup), new `css/gia-chat.css`, `js/gia-chat.js`; images `assets/images/faq-gia-{portrait-520|800|1122,avatar-96|192}.webp` (master untouched, slight warm-cast correction).
+- Backend logic copied from `gia-test.html` (Supabase anonymous sign-in + Turnstile `interaction-only`, Edge Function `gia-chat-public`, same history format/limits, memory in RAM only, session created once). Libraries load on first use. Voice slot reserved (hidden `data-gia-voice`).
+- Open: real Turnstile/Supabase only works on the published hostname; check after publish. Error codes of the Edge Function are guessed (429 / code contains rate|limit|quota → limit message, everything else → "temporarily unavailable").
+
 ## 2026-11-27 (Home 05: link to the Gia demo) — not committed
 
 - Owner approved (option 1 only, screen 05): Home screen 05 "Meet Gia" now has a solid `.btn` "Watch Gia in Action" → `gia.html#experience`, next to the text link "Meet Gia →" (wrapper `.gia__links` in `index.html` / `css/home.css`). Hero and final screen unchanged. Not in the hero (it keeps the single CTA), not in the menu or footer. Checked: links side by side at 1024 and 375 px, no horizontal overflow, no console errors.

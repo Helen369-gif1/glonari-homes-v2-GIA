@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Playfair+Display:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/faqs.css">
+<link rel="stylesheet" href="css/gia-chat.css">
 </head>
 <body class="no-js">
 
@@ -47,12 +48,33 @@
 
   <section class="faq-hero" id="intro">
     <div class="container">
-      <h1 class="faq-hero__title"><span style="--d:0ms">Good Questions</span> <span style="--d:140ms">Deserve Clear</span> <span style="--d:280ms">Answers.</span></h1>
-      <div class="faq-hero__copy" data-reveal>
-        <p class="lead">Before choosing a home, you should understand what you pay, what you receive, what you own, and what happens if your plans change.</p>
-        <p class="faq-hero__note">Some details depend on the final program agreements.</p>
+      <div class="faq-hero__grid">
+        <div class="faq-hero__main">
+          <h1 class="faq-hero__title"><span style="--d:0ms">Good Questions</span> <span style="--d:140ms">Deserve Clear</span> <span style="--d:280ms">Answers.</span></h1>
+          <div class="faq-hero__copy" data-reveal>
+            <p class="lead">Before choosing a home, you should understand what you pay, what you receive, what you own, and what happens if your plans change.</p>
+            <p class="faq-hero__note">Some details depend on the final program agreements.</p>
+            <a class="link-arrow faq-hero__jump" href="#faq-index">Browse the questions <span aria-hidden="true">&darr;</span></a>
+          </div>
+        </div>
+
+        <aside class="gia-invite" aria-labelledby="gia-invite-t" data-reveal>
+          <img class="gia-invite__photo" src="assets/images/faq-gia-portrait-800.webp" srcset="assets/images/faq-gia-portrait-520.webp 520w, assets/images/faq-gia-portrait-800.webp 800w, assets/images/faq-gia-portrait-1122.webp 1122w" sizes="(min-width: 1024px) 38vw, (min-width: 600px) 60vw, 92vw" width="800" height="1000" alt="Gia, the Glonari Homes AI concierge, smiling at a table.">
+          <div class="gia-invite__body">
+            <p class="eyebrow">Your AI concierge</p>
+            <h2 class="gia-invite__title" id="gia-invite-t">Hi, I&rsquo;m Gia.<br>Let&rsquo;s talk.</h2>
+            <p class="gia-invite__text">Curious about Glonari Homes, your future home, or simply everyday life? I&rsquo;m here to help.</p>
+            <form class="gia-invite__form" data-gia-form novalidate>
+              <label class="visually-hidden" for="gia-invite-input">Ask Gia</label>
+              <input class="gia-invite__input" id="gia-invite-input" type="text" name="q" maxlength="4000" autocomplete="off" placeholder="Ask me anything..." data-gia-input>
+              <button class="btn gia-invite__btn" type="submit" data-gia-submit>Ask Gia</button>
+            </form>
+            <p class="gia-invite__fine">No sign-up required.</p>
+          </div>
+        </aside>
       </div>
-      <nav class="faq-index" aria-label="FAQs">
+
+      <nav class="faq-index" id="faq-index" aria-label="FAQs">
         <a href="#faq-01"><span class="faq-index__no" aria-hidden="true">01</span><span class="faq-index__t">Living in a Glonari Home</span></a>
         <a href="#faq-02"><span class="faq-index__no" aria-hidden="true">02</span><span class="faq-index__t">Monthly payments</span></a>
         <a href="#faq-03"><span class="faq-index__no" aria-hidden="true">03</span><span class="faq-index__t">GPA and investment</span></a>
@@ -311,10 +333,55 @@
 </footer>
 <!-- /partial:footer -->
 
+
+<!-- Gia chat: panel + floating button (js/gia-chat.js) -->
+<button class="gia-fab" type="button" aria-controls="gia-panel" aria-expanded="false" aria-label="Let's talk. Ask Gia, AI Concierge" data-gia-open hidden>
+  <img src="assets/images/faq-gia-avatar-96.webp" srcset="assets/images/faq-gia-avatar-96.webp 1x, assets/images/faq-gia-avatar-192.webp 2x" alt="" width="58" height="58">
+  <span class="gia-fab__text"><strong>Let&rsquo;s talk.</strong><small>Ask Gia &middot; AI Concierge</small></span>
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/></svg>
+</button>
+
+<aside class="gia-panel" id="gia-panel" role="dialog" aria-modal="false" aria-labelledby="gia-panel-name" inert data-gia-panel>
+  <header class="gia-panel__head">
+    <img class="gia-panel__avatar" src="assets/images/faq-gia-avatar-96.webp" srcset="assets/images/faq-gia-avatar-96.webp 1x, assets/images/faq-gia-avatar-192.webp 2x" alt="" width="48" height="48">
+    <div class="gia-panel__id">
+      <p class="gia-panel__name" id="gia-panel-name">Gia</p>
+      <p class="gia-panel__role">Glonari Homes AI Concierge</p>
+    </div>
+    <button class="gia-panel__new" type="button" data-gia-new>New conversation</button>
+    <button class="gia-panel__close" type="button" aria-label="Close chat" data-gia-close><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </header>
+  <div class="gia-panel__scroll" data-lenis-prevent data-gia-scroll>
+    <section class="gia-welcome" aria-labelledby="gia-welcome-t" data-gia-welcome>
+      <img class="gia-welcome__photo" src="assets/images/faq-gia-avatar-192.webp" alt="" width="108" height="108">
+      <h2 class="gia-welcome__title" id="gia-welcome-t">Hi, I&rsquo;m Gia.</h2>
+      <p class="gia-welcome__sub">What&rsquo;s on your mind?</p>
+      <p class="gia-welcome__text">Let&rsquo;s talk about your future home, Glonari Homes, or everyday life.</p>
+      <ul class="gia-welcome__ideas">
+        <li><button type="button" data-gia-suggest>How does Glonari Homes work?</button></li>
+        <li><button type="button" data-gia-suggest>How can I get started?</button></li>
+        <li><button type="button" data-gia-suggest>What can you help me with?</button></li>
+      </ul>
+    </section>
+    <div class="gia-log" role="log" aria-live="polite" data-gia-log></div>
+    <p class="gia-thinking" role="status" hidden data-gia-thinking><span class="gia-thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span>Gia is thinking...</p>
+    <div class="gia-check" hidden data-gia-check><p>Please complete this quick check to continue.</p><div data-gia-captcha></div></div>
+  </div>
+  <p class="gia-panel__privacy">AI-generated responses. Please do not share sensitive personal information. Messages are processed by Google Gemini.</p>
+  <form class="gia-composer" data-gia-composer novalidate>
+    <!-- reserved for the next stage: microphone, read-aloud, stop (hidden until they work) -->
+    <div class="gia-composer__voice" data-gia-voice hidden></div>
+    <label class="visually-hidden" for="gia-composer-input">Your message to Gia</label>
+    <textarea class="gia-composer__input" id="gia-composer-input" rows="1" maxlength="4000" autocomplete="off" placeholder="Ask me anything..." data-gia-composer-input></textarea>
+    <button class="gia-composer__send" type="submit" aria-label="Send message" data-gia-send><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5"/></svg></button>
+  </form>
+</aside>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
 <script src="https://unpkg.com/lenis@1.1.13/dist/lenis.min.js" defer></script>
 <script src="js/main.js" defer></script>
 <script src="js/faqs.js" defer></script>
+<script src="js/gia-chat.js" defer></script>
 </body>
 </html>
