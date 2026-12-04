@@ -4,6 +4,9 @@
    page's memory only (no storage of any kind). Supabase / Turnstile load on first use. */
 (() => {
   "use strict";
+  /* DIAGNOSTIC BUILD diag-1: logging only, behaviour unchanged. Never logs messages or tokens. */
+  const diag = (...a) => console.warn("[Gia diag]", new Date().toISOString().slice(11, 23), ...a);
+  diag("build diag-1 loaded");
   const SUPABASE_URL = "https://ujpzpyshvxutvhyyfcbe.supabase.co";
   const SUPABASE_KEY = "sb_publishable_R8k4ek1DUyDmt2s4OmdvYA_cFvSyP8s"; // publishable key, same as gia-test.html
   const TURNSTILE_SITE = "0x4AAAAAAGcAi0dpl0L5tc98";
@@ -155,22 +158,28 @@
   function waitForToken() {
     return new Promise((resolve, reject) => {
       tokenWaiter = { resolve, reject };
+      diag(widget ? "turnstile reset" : "turnstile render", { checkDisplay: getComputedStyle(check).display, boxWidth: captchaBox.offsetWidth, panelOpen: panel.classList.contains("is-open") });
       if (!widget) {
         widget = window.turnstile.render(captchaBox, {
           sitekey: TURNSTILE_SITE, language: "en", appearance: "interaction-only",
-          callback(t) { check.hidden = true; if (tokenWaiter) { tokenWaiter.resolve(t); tokenWaiter = null; } },
-          "before-interactive-callback"() { check.hidden = false; scroller.scrollTop = scroller.scrollHeight; },
-          "error-callback"() { fail(); }, "expired-callback"() { fail(); }, "timeout-callback"() { fail(); }
+          callback(t) { diag("turnstile token received", { waiting: !!tokenWaiter }); check.hidden = true; if (tokenWaiter) { tokenWaiter.resolve(t); tokenWaiter = null; } },
+          "after-interactive-callback"() { diag("turnstile after-interactive"); },
+          "unsupported-callback"() { diag("turnstile unsupported browser"); },
+          "before-interactive-callback"() { diag("turnstile before-interactive"); check.hidden = false; scroller.scrollTop = scroller.scrollHeight; },
+          "error-callback"(code) { diag("turnstile ERROR code", code); fail(); }, "expired-callback"() { diag("turnstile token expired"); fail(); }, "timeout-callback"() { diag("turnstile challenge timeout"); fail(); }
         });
       } else window.turnstile.reset(widget);
       function fail() { check.hidden = true; if (tokenWaiter) { tokenWaiter.reject(new Error("captcha")); tokenWaiter = null; } }
     });
   }
   async function startSession() {
+    diag("loading libraries");
     await loadLibs();
+    diag("libraries ready");
     if (!client) client = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false } });
     const captchaToken = await waitForToken();
     const { data, error } = await client.auth.signInAnonymously({ options: { captchaToken } });
+    diag("guest sign-in result", error ? { status: error.status, code: error.code, message: error.message } : "ok");
     if (error) throw error;
     if (!data.session || data.user?.is_anonymous !== true) throw new Error("Anonymous session not confirmed");
     ready = true;
@@ -226,6 +235,7 @@
         headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + data.session.access_token },
         body: requestBody(message)
       });
+      diag("function HTTP status", res.status);
       let body = {};
       try { body = await res.json(); } catch (_) {}
       if (mine !== epoch) return; // conversation was reset while waiting
