@@ -88,23 +88,9 @@
     scroller.scrollTop = scroller.scrollHeight;
     return d;
   }
-  /* resolves once the panel has finished sliding in (Turnstile must be rendered into a settled, visible panel) */
-  let panelSettled = Promise.resolve();
-  function settlePanel() {
-    const dur = parseFloat(getComputedStyle(panel).transitionDuration) || 0;
-    if (!dur) return Promise.resolve();
-    return new Promise((resolve) => {
-      const done = () => { clearTimeout(t); panel.removeEventListener("transitionend", onEnd); resolve(); };
-      const onEnd = (e) => { if (e.target === panel && e.propertyName === "transform") done(); };
-      const t = setTimeout(done, dur * 1000 + 150);
-      panel.addEventListener("transitionend", onEnd);
-    });
-  }
   function openPanel(from) {
     opener = from || document.activeElement;
-    const wasOpen = panel.classList.contains("is-open");
     panel.inert = false; panel.classList.add("is-open");
-    if (!wasOpen) panelSettled = settlePanel();
     fab.setAttribute("aria-expanded", "true");
     setFab();
     if (wide.matches) setTimeout(() => input.focus({ preventScroll: true }), 120);
@@ -197,30 +183,21 @@
     if (!message || busy) return;
     const mine = ++epoch;
     setBusy(true);
-    log.querySelectorAll(".gia-msg--note").forEach((n) => n.remove()); // drop the previous error on a new attempt
     addMsg("user", message);
-    const bubble = log.lastElementChild;
     if (!panel.classList.contains("is-open")) openPanel(heroInput);
-    let stage = "panel";
-    const fallback = (text, why) => { // failed: take the question back out and keep it in both inputs so it can be sent again
-      console.warn("[Gia] send failed at stage '" + stage + "':", why);
+    const bubble = log.lastElementChild;
+    const fallback = (text, note) => { // failed: take the question back out so it can be sent again
       if (mine !== epoch) return;
       bubble.remove();
       if (!input.value.trim()) { input.value = message; autosize(); }
-      if (!heroInput.value.trim()) heroInput.value = message;
       addMsg("note", text);
     };
     try {
-      await panelSettled;
-      if (mine !== epoch) return;
-      stage = "session (libraries, Turnstile, guest sign-in)";
       try { await ensureSession(); }
-      catch (e) { if (mine === epoch) { setBusy(false); fallback(e && e.message === "load" ? MSG_DOWN : MSG_SECURITY, e); } return; }
+      catch (e) { if (mine === epoch) { setBusy(false); fallback(e && e.message === "load" ? MSG_DOWN : MSG_SECURITY); } return; }
       if (mine !== epoch) return;
-      stage = "getSession";
       const { data, error } = await client.auth.getSession();
       if (error || !data.session) throw new Error("Guest session unavailable");
-      stage = "request";
       const res = await fetch(SUPABASE_URL + "/functions/v1/gia-chat-public", {
         method: "POST",
         headers: { "Content-Type": "application/json", apikey: SUPABASE_KEY, Authorization: "Bearer " + data.session.access_token },
@@ -236,10 +213,10 @@
         if (heroInput.value.trim() === message) heroInput.value = "";
       } else {
         const code = String(body.code || "").toLowerCase();
-        fallback(res.status === 429 || /rate|limit|quota/.test(code) ? MSG_LIMIT : MSG_DOWN, "HTTP " + res.status + " " + (body.code || body.error || ""));
+        fallback(res.status === 429 || /rate|limit|quota/.test(code) ? MSG_LIMIT : MSG_DOWN);
       }
     } catch (e) {
-      fallback(MSG_DOWN, e);
+      fallback(MSG_DOWN);
     } finally {
       if (mine === epoch) setBusy(false);
     }
